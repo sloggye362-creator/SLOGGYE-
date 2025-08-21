@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UV GAMES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Monoton&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --panel: rgba(255,255,255,0.06);
+      --panel-strong: rgba(255,255,255,0.12);
+      --accent: #7c5cff;
+      --accent-2: #00e0ff;
+      --text: #e8eaf3;
+      --muted: #aab1c5;
+      --danger: #ff5470;
+      --success: #2dd4bf;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 10% -10%, #16213e 0%, transparent 60%),
+                  radial-gradient(1000px 600px at 110% 10%, #0f3460 0%, transparent 50%),
+                  radial-gradient(900px 500px at 50% 120%, #1b2a4a 0%, transparent 60%),
+                  linear-gradient(180deg, #090d16 0%, #0b0f1a 100%);
+      overflow: hidden;
+    }
+    .wrap {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      height: 100dvh;
+      padding: 18px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+    }
+    .sidebar {
+      display: flex; flex-direction: column;
+      padding: 16px;
+      gap: 14px;
+    }
+    .brand {
+      display:flex; align-items:center; gap:12px;
+      padding: 8px 10px 12px;
+      border-bottom: 1px dashed rgba(255,255,255,0.12);
+      margin-bottom: 6px;
+    }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: conic-gradient(from 220deg, var(--accent), var(--accent-2), #ff7ce8, var(--accent));
+      box-shadow: 0 8px 20px rgba(124,92,255,0.35);
+    }
+    .title {
+      font-family: 'Monoton', cursive; letter-spacing: 0.5px;
+      font-size: 26px;
+      background: linear-gradient(90deg, #fff, #b1b7d1, #7c5cff);
+      -webkit-background-clip: text; background-clip:text; color: transparent;
+    }
+    .menu h3 { margin: 8px 0 6px; font-weight: 700; font-size: 13px; color: var(--muted); letter-spacing: 1.2px; }
+    .games { display:flex; flex-direction: column; gap:10px; }
+    .game-btn {
+      width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      color: var(--text); text-align: left; font-weight: 600; cursor: pointer;
+      display:flex; align-items:center; justify-content:space-between;
+      transition: transform .08s ease, border-color .2s ease, background .2s ease;
+    }
+    .game-btn:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.2); }
+    .game-btn.active { background: linear-gradient(180deg, rgba(124,92,255,0.25), rgba(124,92,255,0.08)); border-color: rgba(124,92,255,0.65); }
+    .actions { display:flex; gap:10px; }
+    .btn {
+      flex:1; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; cursor: pointer;
+      background: linear-gradient(180deg, rgba(0,224,255,0.2), rgba(0,224,255,0.06)); color:#eaffff; font-weight: 700;
+      transition: transform .08s ease, box-shadow .2s ease, background .2s ease;
+      box-shadow: 0 10px 20px rgba(0,224,255,0.15);
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(0,224,255,0.25); }
+    .btn.secondary { background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03)); color: var(--text); }
+    .btn.danger { background: linear-gradient(180deg, rgba(255,84,112,0.25), rgba(255,84,112,0.08)); border-color: rgba(255,84,112,0.6); }
+
+    .info {
+      margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--muted);
+      background: var(--panel-strong); padding: 12px; border-radius: 12px; border:1px dashed rgba(255,255,255,0.12);
+    }
+
+    .main { position: relative; overflow: hidden; }
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between; padding: 12px 16px; border-bottom: 1px dashed rgba(255,255,255,0.12);
+    }
+    .status { display:flex; gap: 16px; align-items:center; }
+    .pill {
+      padding: 6px 10px; border-radius: 999px; font-weight: 700; font-size: 12px;
+      background: rgba(124,92,255,0.25); border: 1px solid rgba(124,92,255,0.6);
+    }
+    .score { background: rgba(0,224,255,0.25); border: 1px solid rgba(0,224,255,0.6); }
+    .best { background: rgba(45,212,191,0.25); border: 1px solid rgba(45,212,191,0.6); }
+
+    canvas { display:block; width: 100%; height: calc(100% - 58px); }
+
+    .overlay {
+      position:absolute; inset: 58px 0 0 0; display:grid; place-items:center; pointer-events:none;
+    }
+    .card {
+      pointer-events: auto; padding: 26px 22px; border-radius: 18px; max-width: 520px; text-align:center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04));
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 30px 50px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+    }
+    .card h2 { margin: 0 0 6px; font-weight:800; letter-spacing:0.2px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .card .row { display:flex; gap:10px; margin-top: 16px; }
+    .hide { display:none !important; }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 8px; border:1px solid rgba(255,255,255,0.12); font-size: 12px; }
+
+    .hs-modal { position:absolute; inset:0; background: rgba(7,10,18,0.65); display:none; place-items:center; }
+    .hs-modal .inner { background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04)); border:1px solid rgba(255,255,255,0.16); padding: 18px 18px; border-radius: 16px; width: min(520px, 92vw); }
+    .hs-list { display:grid; gap: 10px; margin-top: 8px; }
+    .hs-item { display:flex; justify-content:space-between; align-items:center; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); }
+    .hs-item span:first-child { font-weight:700; }
+
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; }
+      .sidebar { order: 2; }
+      .main { order: 1; height: 64dvh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <aside class="sidebar panel">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <div class="title">UV GAMES</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:-4px">Ping Pong • Dino Run • Air Hockey • Flappy Bird</div>
+        </div>
+      </div>
+
+      <div class="menu">
+        <h3>CHOOSE GAME</h3>
+        <div class="games">
+          <button class="game-btn active" data-game="pong">🏓 Ping Pong <small>Arcade</small></button>
+          <button class="game-btn" data-game="dino">🦖 Dino Run <small>Endless</small></button>
+          <button class="game-btn" data-game="hockey">🥅 Air Hockey <small>Arcade</small></button>
+          <button class="game-btn" data-game="flappy">🐤 Flappy Bird <small>Endless</small></button>
+        </div>
+      </div>
+
+      <div class="menu">
+        <h3>ACTIONS</h3>
+        <div class="actions">
+          <button class="btn" id="startBtn">Start</button>
+          <button class="btn secondary" id="pauseBtn">Pause</button>
+        </div>
+        <div class="actions" style="margin-top:8px">
+          <button class="btn" id="highBtn">High Scores</button>
+          <button class="btn danger" id="resetHsBtn" title="Reset highscores for all games">Reset HS</button>
+        </div>
+        <div class="info">
+          <div><strong>Controls</strong></div>
+          <div id="controlsText">Ping Pong: <span class="kbd">Mouse</span> or <span class="kbd">↑</span>/<span class="kbd">↓</span> to move</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main panel">
+      <div class="topbar">
+        <div class="status">
+          <span class="pill" id="gameName">PING PONG</span>
+          <span class="pill score">Score: <span id="score">0</span></span>
+          <span class="pill best">Best: <span id="best">0</span></span>
+        </div>
+        <div class="status">
+          <span class="muted" style="font-size:12px">Press <span class="kbd">Space</span> to start / flap / launch</span>
+        </div>
+      </div>
+      <canvas id="game" width="1100" height="620"></canvas>
+
+      <div class="overlay" id="overlay">
+        <div class="card" id="startCard">
+          <h2>Ready to Play?</h2>
+          <div class="muted">Choose a game from the left, then hit <strong>Start</strong> or press <span class="kbd">Space</span>.</div>
+          <div class="row">
+            <button class="btn" id="startOverlay">Start</button>
+            <button class="btn secondary" id="showHsOverlay">High Scores</button>
+          </div>
+        </div>
+        <div class="card hide" id="gameOverCard">
+          <h2>Game Over</h2>
+          <div class="muted" id="finalScore">You scored 0</div>
+          <div class="row">
+            <button class="btn" id="retryBtn">Retry</button>
+            <button class="btn secondary" id="chooseBtn">Choose Game</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hs-modal" id="hsModal">
+        <div class="inner">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <h3 style="margin:0">🏆 High Scores</h3>
+            <button class="btn secondary" id="closeHs">Close</button>
+          </div>
+          <div class="hs-list" id="hsList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+  (function(){
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('overlay');
+    const startCard = document.getElementById('startCard');
+    const gameOverCard = document.getElementById('gameOverCard');
+    const gameNameEl = document.getElementById('gameName');
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const finalScoreEl = document.getElementById('finalScore');
+    const controlsText = document.getElementById('controlsText');
+
+    const GAMES = ['pong','dino','hockey','flappy'];
+    const GAME_NAMES = { pong:'PING PONG', dino:'DINO RUN', hockey:'AIR HOCKEY', flappy:'FLAPPY BIRD' };
+
+    let currentGame = 'pong';
+    let engine = null; // current running game instance
+    let running = false, paused = false;
+
+    // --- Utilities ---
+    const lsKey = (g)=>`uvgames_highscore_${g}`;
+    const getHS = (g)=> Number(localStorage.getItem(lsKey(g))||0);
+    const setHS = (g,v)=> localStorage.setItem(lsKey(g), String(Math.max(v, getHS(g))));
+
+    function pickFont(size, weight=700){
+      ctx.font = `${weight} ${size}px Poppins, system-ui, -apple-system, sans-serif`;
+      ctx.textBaseline = 'middle';
+    }
+    function shadow(on=true){
+      if(on){ ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4; }
+      else { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
+    }
+    function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+    function rnd(a,b){ return Math.random()*(b-a)+a; }
+
+    // --- Base Game Class ---
+    class BaseGame {
+      constructor(){ this.score = 0; this.over = false; this.started = false; this.last = 0; }
+      start(){ this.score = 0; this.over = false; this.started = true; this.last = performance.now(); }
+      end(){ this.over = true; this.started = false; }
+      update(dt){}
+      draw(){}
+      onKeyDown(e){}
+      onKeyUp(e){}
+      onPointerMove(x,y){}
+      onClick(){}
+    }
+
+    // --- Ping Pong ---
+    class Pong extends BaseGame {
+      constructor(){
+        super();
+        this.paddle = { x: 40, y: canvas.height/2-50, w: 16, h: 100, spd: 520 };
+        this.enemy = { x: canvas.width-56, y: canvas.height/2-50, w: 16, h: 100, spd: 460 };
+        this.ball = { x: canvas.width/2, y: canvas.height/2, r: 10, vx: 360, vy: 240, speed: 420 };
+        this.keys = { up:false, down:false };
+      }
+      start(){
+        super.start();
+        this.ball.x = canvas.width/2; this.ball.y = canvas.height/2;
+        const ang = rnd(-0.6,0.6); const dir = Math.random()<0.5?-1:1;
+        this.ball.vx = Math.cos(ang)*this.ball.speed*dir; this.ball.vy = Math.sin(ang)*this.ball.speed;
+      }
+      update(dt){
+        // Player control
+        if(this.keys.up) this.paddle.y -= this.paddle.spd*dt;
+        if(this.keys.down) this.paddle.y += this.paddle.spd*dt;
+        this.paddle.y = clamp(this.paddle.y, 10, canvas.height - this.paddle.h - 10);
+
+        // Enemy AI follows ball with slight lag
+        const targetY = this.ball.y - this.enemy.h/2; // center align
+        const diff = targetY - this.enemy.y;
+        this.enemy.y += clamp(diff, -this.enemy.spd*dt, this.enemy.spd*dt);
+        this.enemy.y = clamp(this.enemy.y, 10, canvas.height - this.enemy.h - 10);
+
+        // Move ball
+        this.ball.x += this.ball.vx*dt; this.ball.y += this.ball.vy*dt;
+        if(this.ball.y < 10+this.ball.r || this.ball.y > canvas.height-10-this.ball.r){ this.ball.vy *= -1; }
+
+        // Collisions
+        const bx = this.ball.x, by = this.ball.y, r = this.ball.r;
+        const p = this.paddle, e = this.enemy;
+        if(bx - r < p.x + p.w && by > p.y && by < p.y + p.h && this.ball.vx < 0){
+          this.ball.vx = Math.abs(this.ball.vx) * 1.03; // speed up
+          const rel = (by - (p.y + p.h/2)) / (p.h/2);
+          this.ball.vy = rel * this.ball.speed;
+          this.score++;
+        }
+        if(bx + r > e.x && by > e.y && by < e.y + e.h && this.ball.vx > 0){
+          this.ball.vx = -Math.abs(this.ball.vx) * 1.03;
+          const rel = (by - (e.y + e.h/2)) / (e.h/2);
+          this.ball.vy = rel * this.ball.speed;
+        }
+
+        // Out of bounds
+        if(this.ball.x < -30 || this.ball.x > canvas.width+30){ this.end(); }
+      }
+      draw(){
+        // Table
+        const g = ctx;
+        g.clearRect(0,0,canvas.width, canvas.height);
+        const grd = g.createLinearGradient(0,0,canvas.width,canvas.height);
+        grd.addColorStop(0,'#0e1a2b'); grd.addColorStop(1,'#141f34');
+        g.fillStyle = grd; g.fillRect(0,0,canvas.width, canvas.height);
+        g.strokeStyle = 'rgba(255,255,255,0.2)'; g.setLineDash([12,16]); g.lineWidth = 3; g.beginPath(); g.moveTo(canvas.width/2,0); g.lineTo(canvas.width/2,canvas.height); g.stroke(); g.setLineDash([]);
+
+        // Paddles & ball
+        g.fillStyle = '#7c5cff'; shadow(true); g.fillRect(this.paddle.x, this.paddle.y, this.paddle.w, this.paddle.h);
+        g.fillStyle = '#00e0ff'; g.fillRect(this.enemy.x, this.enemy.y, this.enemy.w, this.enemy.h);
+        g.beginPath(); g.arc(this.ball.x, this.ball.y, this.ball.r, 0, Math.PI*2); g.fillStyle = '#e8eaf3'; g.fill(); shadow(false);
+
+        // HUD
+        pickFont(60,800); g.globalAlpha = 0.12; g.fillStyle = '#ffffff'; g.textAlign='center'; g.fillText(`${this.score}`, canvas.width/2, 70); g.globalAlpha=1;
+      }
+      onKeyDown(e){ if(e.key==='ArrowUp') this.keys.up=true; if(e.key==='ArrowDown') this.keys.down=true; }
+      onKeyUp(e){ if(e.key==='ArrowUp') this.keys.up=false; if(e.key==='ArrowDown') this.keys.down=false; }
+      onPointerMove(x,y){ this.paddle.y = clamp(y - this.paddle.h/2, 10, canvas.height - this.paddle.h - 10); }
+    }
+
+    // --- Dino Run ---
+    class Dino extends BaseGame {
+      constructor(){
+        super();
+        this.ground = canvas.height-90;
+        this.player = { x: 120, y: this.ground, w: 40, h: 56, vy:0, onGround:true };
+        this.speed = 420; this.gravity = 1800; this.obstacles = []; this.spawn = 0;
+      }
+      start(){ super.start(); this.obstacles.length=0; this.player.y=this.ground; this.player.vy=0; this.player.onGround=true; this.speed=420; }
+      spawnObs(){ this.obstacles.push({ x: canvas.width + 40, y:this.ground, w: 34, h: 50 }); }
+      update(dt){
+        this.spawn -= dt; if(this.spawn<=0){ this.spawn = rnd(0.9, 1.6); this.spawnObs(); }
+        // Move obstacles
+        this.speed += dt*6; // gradual speedup
+        for(const o of this.obstacles){ o.x -= this.speed*dt; }
+        // Remove offscreen
+        this.obstacles = this.obstacles.filter(o=> o.x+o.w> -20);
+
+        // Player physics
+        this.player.vy += this.gravity*dt; this.player.y += this.player.vy*dt;
+        if(this.player.y >= this.ground){ this.player.y = this.ground; this.player.vy=0; this.player.onGround=true; }
+
+        // Collisions
+        for(const o of this.obstacles){
+          if(this.player.x < o.x+o.w && this.player.x+this.player.w>o.x && this.player.y < o.y+o.h && this.player.y+this.player.h>o.y){ this.end(); }
+        }
+        this.score += dt*10|0; // every second ~+10
+      }
+      draw(){
+        const g = ctx; g.clearRect(0,0,canvas.width, canvas.height);
+        // Sky
+        const sky = g.createLinearGradient(0,0,0,canvas.height);
+        sky.addColorStop(0,'#0b1222'); sky.addColorStop(1,'#0e1a2b'); g.fillStyle=sky; g.fillRect(0,0,canvas.width, canvas.height);
+        // Ground line
+        g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0,this.ground+28); g.lineTo(canvas.width,this.ground+28); g.stroke();
+        // Player (stylized dino)
+        g.fillStyle = '#7c5cff'; shadow(true); g.fillRect(this.player.x, this.player.y - this.player.h, this.player.w, this.player.h); shadow(false);
+        // Obstacles (cacti)
+        g.fillStyle = '#00e0ff';
+        for(const o of this.obstacles){
+          g.fillRect(o.x, o.y-40, 10, 40);
+          g.fillRect(o.x+14, o.y-28, 10, 28);
+          g.fillRect(o.x+28, o.y-50, 10, 50);
+        }
+        // Score
+        pickFont(32,800); g.textAlign='left'; g.fillStyle='#e8eaf3'; g.fillText(String(this.score), 24, 40);
+      }
+      jump(){ if(this.player.onGround){ this.player.vy = -720; this.player.onGround=false; } }
+      onKeyDown(e){ if(e.code==='Space' || e.key==='ArrowUp') this.jump(); }
+      onClick(){ this.jump(); }
+    }
+
+    // --- Air Hockey ---
+    class Hockey extends BaseGame {
+      constructor(){
+        super();
+        this.puck = { x: canvas.width/2, y: canvas.height/2, r: 12, vx: rnd(-320,320), vy: rnd(-280,280) };
+        this.p1 = { x: canvas.width*0.15, y: canvas.height/2, r: 28 };
+        this.p2 = { x: canvas.width*0.85, y: canvas.height/2, r: 28 };
+        this.goal = { w: 6, gap: 180 };
+        this.aiDelay = 0;
+      }
+      start(){ super.start(); this.puck.x=canvas.width/2; this.puck.y=canvas.height/2; this.puck.vx=rnd(-360,360); this.puck.vy=rnd(-260,260); }
+      update(dt){
+        // AI follows puck with slight delay
+        this.aiDelay -= dt; if(this.aiDelay<=0){ this.aiDelay=rnd(0.05,0.12); this.p2.y += clamp(this.puck.y - this.p2.y, -420*dt, 420*dt); }
+        // Move puck
+        const p = this.puck;
+        p.x += p.vx*dt; p.y += p.vy*dt;
+        // Collide with walls (except goals)
+        const top = 16, bottom = canvas.height-16;
+        if(p.y-p.r < top || p.y+p.r > bottom){ p.vy*=-1; }
+        if(p.x-p.r < 16){
+          // Left goal check
+          const gy = canvas.height/2; if(Math.abs(p.y-gy) < this.goal.gap/2){ this.score++; this.reset(true); } else { p.vx*=-1; }
+        }
+        if(p.x+p.r > canvas.width-16){
+          const gy = canvas.height/2; if(Math.abs(p.y-gy) < this.goal.gap/2){ this.end(); } else { p.vx*=-1; }
+        }
+        // Collide with mallets
+        this.collideMallet(this.p1);
+        this.collideMallet(this.p2);
+      }
+      collideMallet(m){
+        const dx = this.puck.x - m.x, dy = this.puck.y - m.y; const dist = Math.hypot(dx,dy);
+        if(dist < this.puck.r + m.r){
+          const nx = dx/dist, ny = dy/dist; // normal
+          const speed = Math.hypot(this.puck.vx, this.puck.vy);
+          this.puck.vx = nx * speed * 1.02; this.puck.vy = ny * speed * 1.02;
+          // separate
+          const overlap = this.puck.r + m.r - dist; this.puck.x += nx*overlap; this.puck.y += ny*overlap;
+        }
+      }
+      reset(playerScored){ this.puck.x=canvas.width/2; this.puck.y=canvas.height/2; const dir = playerScored?1:-1; const ang=rnd(-0.6,0.6); this.puck.vx = Math.cos(ang)*420*dir; this.puck.vy=Math.sin(ang)*360; }
+      draw(){
+        const g = ctx; g.clearRect(0,0,canvas.width, canvas.height);
+        // Rink
+        const grd = g.createLinearGradient(0,0,canvas.width,canvas.height); grd.addColorStop(0,'#0c1728'); grd.addColorStop(1,'#0e1a2b'); g.fillStyle = grd; g.fillRect(0,0,canvas.width, canvas.height);
+        g.strokeStyle='rgba(255,255,255,0.25)'; g.lineWidth=4;
+        g.beginPath(); g.roundRect(12,12,canvas.width-24,canvas.height-24,20); g.stroke();
+        // Center line & circle
+        g.beginPath(); g.moveTo(canvas.width/2,20); g.lineTo(canvas.width/2,canvas.height-20); g.stroke();
+        g.beginPath(); g.arc(canvas.width/2, canvas.height/2, 80, 0, Math.PI*2); g.stroke();
+        // Goals
+        g.lineWidth=6; g.strokeStyle='#2dd4bf'; g.beginPath(); g.moveTo(16, canvas.height/2 - this.goal.gap/2); g.lineTo(16, canvas.height/2 + this.goal.gap/2); g.stroke();
+        g.strokeStyle='#ff7ce8'; g.beginPath(); g.moveTo(canvas.width-16, canvas.height/2 - this.goal.gap/2); g.lineTo(canvas.width-16, canvas.height/2 + this.goal.gap/2); g.stroke();
+        // Mallets & puck
+        shadow(true); g.fillStyle = '#00e0ff'; g.beginPath(); g.arc(this.p1.x, this.p1.y, this.p1.r, 0, Math.PI*2); g.fill();
+        g.fillStyle = '#ff7ce8'; g.beginPath(); g.arc(this.p2.x, this.p2.y, this.p2.r, 0, Math.PI*2); g.fill();
+        g.fillStyle = '#e8eaf3'; g.beginPath(); g.arc(this.puck.x, this.puck.y, this.puck.r, 0, Math.PI*2); g.fill(); shadow(false);
+        // Score big
+        pickFont(60,800); g.globalAlpha=0.12; g.textAlign='center'; g.fillStyle='#ffffff'; g.fillText(`${this.score}`, canvas.width/2, 70); g.globalAlpha=1;
+      }
+      onPointerMove(x,y){ this.p1.y = clamp(y, 32, canvas.height-32); this.p1.x = clamp(x, 40, canvas.width*0.48); }
+      onKeyDown(e){ if(e.code==='Space') this.hit(); }
+      hit(){ /* optional power hit */ }
+    }
+
+    // --- Flappy Bird ---
+    class Flappy extends BaseGame {
+      constructor(){
+        super();
+        this.bird = { x: 200, y: canvas.height/2, r: 16, vy:0 };
+        this.pipes = []; this.spawn=0; this.gravity = 1500; this.jumpV = -420; this.speed = 260;
+      }
+      start(){ super.start(); this.bird.y = canvas.height/2; this.bird.vy=0; this.pipes.length=0; this.spawn=0; }
+      update(dt){
+        this.spawn -= dt; if(this.spawn<=0){ this.spawn = 1.2; const gap = 160; const top = rnd(80, canvas.height-80-gap); this.pipes.push({ x: canvas.width+40, top: top, gap: gap }); }
+        for(const p of this.pipes){ p.x -= this.speed*dt; }
+        this.pipes = this.pipes.filter(p=> p.x > -80);
+        // Bird physics
+        this.bird.vy += this.gravity*dt; this.bird.y += this.bird.vy*dt;
+        if(this.bird.y - this.bird.r < 0 || this.bird.y + this.bird.r > canvas.height){ this.end(); }
+        // Collisions
+        for(const p of this.pipes){
+          const inX = this.bird.x + this.bird.r > p.x && this.bird.x - this.bird.r < p.x + 80;
+          const inY = this.bird.y - this.bird.r > p.top && this.bird.y + this.bird.r < p.top + p.gap;
+          if(inX && !inY){ this.end(); }
+          // score when passed
+          if(!p.scored && p.x + 80 < this.bird.x - this.bird.r){ p.scored=true; this.score++; }
+        }
+      }
+      draw(){
+        const g = ctx; g.clearRect(0,0,canvas.width, canvas.height);
+        const bg = g.createLinearGradient(0,0,0,canvas.height); bg.addColorStop(0,'#0c1629'); bg.addColorStop(1,'#0f2038'); g.fillStyle=bg; g.fillRect(0,0,canvas.width, canvas.height);
+        // Pipes
+        g.fillStyle = '#2dd4bf';
+        for(const p of this.pipes){
+          g.fillRect(p.x, 0, 80, p.top);
+          g.fillRect(p.x, p.top + p.gap, 80, canvas.height - (p.top + p.gap));
+        }
+        // Bird
+        shadow(true); g.fillStyle = '#ffde59'; g.beginPath(); g.arc(this.bird.x, this.bird.y, this.bird.r, 0, Math.PI*2); g.fill(); shadow(false);
+        // Score
+        pickFont(60,800); g.globalAlpha=0.12; g.textAlign='center'; g.fillStyle='#ffffff'; g.fillText(`${this.score}`, canvas.width/2, 70); g.globalAlpha=1;
+      }
+      flap(){ this.bird.vy = this.jumpV; }
+      onKeyDown(e){ if(e.code==='Space') this.flap(); }
+      onClick(){ this.flap(); }
+    }
+
+    // --- Engine ---
+    const instances = { pong: new Pong(), dino: new Dino(), hockey: new Hockey(), flappy: new Flappy() };
+
+    function switchGame(name){
+      if(!GAMES.includes(name)) return;
+      currentGame = name; engine = instances[name];
+      gameNameEl.textContent = GAME_NAMES[name];
+      bestEl.textContent = getHS(name);
+      scoreEl.textContent = 0;
+      paused = false; running = false;
+      overlay.classList.remove('hide'); startCard.classList.remove('hide'); gameOverCard.classList.add('hide');
+      // update controls help
+      const help = {
+        pong: 'Ping Pong: Mouse or ↑/↓ to move',
+        dino: 'Dino Run: Press Space / Click to Jump',
+        hockey: 'Air Hockey: Move mouse to drag mallet',
+        flappy: 'Flappy Bird: Press Space / Click to Flap'
+      };
+      controlsText.innerHTML = help[name].replace('Space', '<span class="kbd">Space</span>').replace('↑/↓','<span class="kbd">↑</span>/<span class="kbd">↓</span>');
+      document.querySelectorAll('.game-btn').forEach(b=>{
+        b.classList.toggle('active', b.dataset.game===name);
+      });
+      // draw idle screen for the game
+      if(engine && engine.draw){ engine.draw(); }
+    }
+
+    function start(){ if(!engine) switchGame(currentGame); engine.start(); running=true; paused=false; overlay.classList.add('hide'); }
+    function end(){ running=false; paused=false; overlay.classList.remove('hide'); startCard.classList.add('hide'); gameOverCard.classList.remove('hide'); finalScoreEl.textContent = `You scored ${engine.score}`; setHS(currentGame, engine.score); bestEl.textContent=getHS(currentGame); }
+
+    // Game loop
+    function loop(t){
+      if(!engine){ requestAnimationFrame(loop); return; }
+      if(running && !paused){
+        const dt = Math.min(0.033, (t - (engine.last||t))/1000); engine.last=t;
+        engine.update(dt);
+        engine.draw();
+        scoreEl.textContent = engine.score|0;
+        if(engine.over){ end(); }
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // Inputs
+    window.addEventListener('keydown', (e)=>{
+      if(e.code==='Space'){
+        if(!running){ start(); }
+        else if(currentGame==='flappy' || currentGame==='dino'){ engine.onKeyDown(e); }
+        e.preventDefault();
+      }
+      if(engine && engine.onKeyDown) engine.onKeyDown(e);
+    });
+    window.addEventListener('keyup', (e)=>{ if(engine && engine.onKeyUp) engine.onKeyUp(e); });
+
+    canvas.addEventListener('pointermove', (e)=>{
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+      if(engine && engine.onPointerMove) engine.onPointerMove(x,y);
+    });
+    canvas.addEventListener('click', ()=>{ if(engine && engine.onClick) engine.onClick(); });
+
+    // UI actions
+    document.getElementById('startBtn').onclick = start;
+    document.getElementById('pauseBtn').onclick = ()=>{ if(!running) return; paused=!paused; };
+    document.getElementById('highBtn').onclick = showHs;
+    document.getElementById('resetHsBtn').onclick = ()=>{ GAMES.forEach(g=>localStorage.removeItem(lsKey(g))); refreshHs(); bestEl.textContent=getHS(currentGame); };
+    document.getElementById('startOverlay').onclick = start;
+    document.getElementById('retryBtn').onclick = start;
+    document.getElementById('chooseBtn').onclick = ()=>{ overlay.classList.remove('hide'); startCard.classList.remove('hide'); gameOverCard.classList.add('hide'); };
+    document.getElementById('showHsOverlay').onclick = showHs;
+
+    // Game switching buttons
+    document.querySelectorAll('.game-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{ switchGame(btn.dataset.game); });
+    });
+
+    // Highscore modal
+    const hsModal = document.getElementById('hsModal');
+    const hsList = document.getElementById('hsList');
+    document.getElementById('closeHs').onclick = ()=> hsModal.style.display='none';
+
+    function showHs(){ refreshHs(); hsModal.style.display='grid'; }
+    function refreshHs(){ hsList.innerHTML = GAMES.map(g=>`<div class="hs-item"><span>${GAME_NAMES[g]}</span><span>${getHS(g)}</span></div>`).join(''); }
+
+    // When a game ends, setHS is called inside end(). Patch BaseGame.end to trigger.
+    BaseGame.prototype.end = function(){ this.over = true; this.started=false; };
+
+    // Start default
+    switchGame('pong');
+
+    // Resize canvas to maintain crisp scaling and aspect ratio
+    function fitCanvas(){
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const dw = Math.floor(w*dpr), dh = Math.floor(h*dpr);
+      if(canvas.width!==dw || canvas.height!==dh){ canvas.width=dw; canvas.height=dh; if(engine && engine.draw) engine.draw(); }
+    }
+    window.addEventListener('resize', fitCanvas); fitCanvas();
+
+  })();
+  </script>
+</body>
+</html>
